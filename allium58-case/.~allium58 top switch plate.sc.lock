@@ -1,8 +1,10 @@
 {
-  "host": "goldfarb",
-  "user": "noahbecker",
-  "app": "0.50.0",
-  "pid": 20979,
-  "opened": 1796664385,
-  "refreshed": 1796666823
+  "host": "hinton",
+  "user": "slipdetection",
+  "app": "0.58.0",
+  "pid": 10150,
+  "opened": 1796763144,
+  "refreshed": 1796774852,
+  "process_started": 1796762506,
+  "process_exe": "solidcraft"
 }
