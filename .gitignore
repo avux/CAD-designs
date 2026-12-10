@@ -25,3 +25,10 @@ OldVersions/
 *.bak
 *.dwl
 *.dwl2
+
+# CAD app lock files
+.~*.lock
+
+# Slicer output (regenerable)
+*.gcode
+*.bgcode
