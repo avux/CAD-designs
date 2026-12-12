@@ -13,5 +13,5 @@ Each plate is 142.5 x 106.3 mm with 29 14 mm switch cutouts and 7 holes (volume 
 `../allium58 keyboard.sc` is the full CAD copy of the keyboard (replaces the earlier bare `allium58 pcbs.sc`):
 - Left/right PCB, `pcb_t` = 1.6 mm, right half +100 mm in X, with every drill from the KiCad footprints (`--pad-holes`: 3 NPTH per switch, Pro Micro pin holes, TRRS slots, JST, display header, buttons, M2 holes). Volume matches the DXF-computed 19069.7 mm3.
 - 29 + 29 switches (`sw_*.dxf`, `--only-switches`) as 3 stacked boxes: lower 13.8 sq x `sw_h_lower` 4.2 (includes the 1.2 plate), top 15 sq x `sw_h_top` 5, stem 5.5 sq x `sw_h_stem` 3 = 12.2 mm above the PCB (Gateron KS-33). The footprint gives positions and the 60 deg thumb key; the box sizes are approximations, not a Gateron drawing.
-- Pro Micro modules 18 x 33 x 1.6 + USB-C block, lifted `mcu_lift` 2.5 mm on pin-header height.
+- Pro Micro modules 18 x 33 x 1.6 + USB-C block, with `mcu_lift` 6.4 mm so the USB-C port bottom is 8 mm above the PCB top.
 - Not modelled yet: hotswap sockets, diodes, TRRS jack, JST, reset/power switches, display. `../allium58 pcb plates.sc` is the switch faceplate.
