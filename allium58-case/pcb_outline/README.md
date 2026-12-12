@@ -20,3 +20,5 @@ Case: the `Case` body from `../allium58 print plate.sc` (floor +3 mm, 13 mm wall
 Note: this case fits the PCB exported from `glp/left` (the "Left" bodies in the file); `glp/right` has no print-plate case yet.
 
 Case standoffs: two of the five screw holes (case frame (20.2, 82.19) and (121.0, 29.19), the diagonal pair) carry posts `standoff_d` 4.5 mm (fits the PCB's 4.7 mm holes) rising `standoff_h` 5 mm from the floor top (z 1.2 -> 6.2 in the case frame), with the 2.4 mm screw hole kept through. The PCB is still modelled 1.8 mm above the floor, so the posts pass through it and stand 1.6 mm proud of its top; they locate it but do not support it.
+
+All 58 switches live in one component, "Switches" (Browser: hide/show it as one object).
