@@ -22,3 +22,5 @@ Note: this case fits the PCB exported from `glp/left` (the "Left" bodies in the 
 Case standoffs: two of the five screw holes (case frame (20.2, 82.19) and (121.0, 29.19), the diagonal pair) carry posts `standoff_d` 4.5 mm (fits the PCB's 4.7 mm holes) rising `standoff_h` 5 mm from the floor top (z 1.2 -> 6.2 in the case frame), with the 2.4 mm screw hole kept through. The PCB is still modelled 1.8 mm above the floor, so the posts pass through it and stand 1.6 mm proud of its top; they locate it but do not support it.
 
 All 58 switches (29 per side) live in one component, "Switches" (Browser: hide/show it as one object).
+
+Case floor holes for the PCB's two plated 2.4 mm holes (the pair next to the controller): case frame (118.0, 58.9934) and (140.0, 58.9934), 2.4 mm (`cb_d`) through the 4.2 mm floor; they land exactly on the PCB holes at keyboard x = 144.138 / 166.138, y = -85.
