@@ -24,3 +24,5 @@ Case standoffs: two of the five screw holes (case frame (20.2, 82.19) and (121.0
 All 58 switches (29 per side) live in one component, "Switches" (Browser: hide/show it as one object).
 
 Case floor holes for the PCB's two plated 2.4 mm holes (the pair next to the controller): case frame (118.0, 58.9934) and (140.0, 58.9934), 2.4 mm (`cb_d`) through the 4.2 mm floor; they land exactly on the PCB holes at keyboard x = 144.138 / 166.138, y = -85.
+
+`../allium58 faceplates 0.6mm.sc` is a copy of `allium58 pcb plates.sc` with `plate_t` = 0.6 mm (both plates, 4378.4 mm3 each).
