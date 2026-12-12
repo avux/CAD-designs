@@ -12,7 +12,7 @@ Each plate is 142.5 x 106.3 mm with 29 14 mm switch cutouts and 7 holes (volume 
 
 `../allium58 keyboard.sc` is the full CAD copy of the keyboard (replaces the earlier bare `allium58 pcbs.sc`):
 - Left/right PCB, `pcb_t` = 1.6 mm, right half +100 mm in X, with every drill from the KiCad footprints (`--pad-holes`: 3 NPTH per switch, Pro Micro pin holes, TRRS slots, JST, display header, buttons, M2 holes). Volume matches the DXF-computed 19069.7 mm3.
-- 29 + 29 switches (`sw_*.dxf`, `--only-switches`) as 3 stacked boxes: lower 13.8 sq x `sw_h_lower` 4.2 (includes the 1.2 plate), top 15 sq x `sw_h_top` 5, stem 5.5 sq x `sw_h_stem` 3 = 12.2 mm above the PCB (Gateron KS-33). The footprint gives positions and the 60 deg thumb key; the box sizes are approximations, not a Gateron drawing.
+- 29 + 29 switches (`swr_*.dxf`, `--only-switches --switch 15 --round 1.5`), each one rounded box: 15 x 15 mm, 1.5 mm vertical corner radius (`sw_h` 9.2 mm tall, `sw_edge_r` 0.5 mm top-edge fillet), no stem. The top is 10.8 mm above the PCB bottom (9.2 mm above its top). The footprint gives positions and the 60 deg thumb key; the shape is an approximation, not a Gateron drawing.
 - Pro Micro modules 18 x 33 x 1.6 + USB-C block, with `mcu_lift` 6.4 mm so the USB-C port bottom is 8 mm above the PCB top.
 - Not modelled yet: hotswap sockets, diodes, TRRS jack, JST, reset/power switches, display. `../allium58 pcb plates.sc` is the switch faceplate.
 
@@ -21,4 +21,4 @@ Note: this case fits the PCB exported from `glp/left` (the "Left" bodies in the 
 
 Case standoffs: two of the five screw holes (case frame (20.2, 82.19) and (121.0, 29.19), the diagonal pair) carry posts `standoff_d` 4.5 mm (fits the PCB's 4.7 mm holes) rising `standoff_h` 5 mm from the floor top (z 1.2 -> 6.2 in the case frame), with the 2.4 mm screw hole kept through. The PCB is still modelled 1.8 mm above the floor, so the posts pass through it and stand 1.6 mm proud of its top; they locate it but do not support it.
 
-All 58 switches live in one component, "Switches" (Browser: hide/show it as one object).
+All 58 switches (29 per side) live in one component, "Switches" (Browser: hide/show it as one object).

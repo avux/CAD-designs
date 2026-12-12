@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export board outline, switch cutouts and mounting holes of an Allium58 KiCad PCB to DXF.
 
-usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--keep-y] [--no-switches] [--pad-holes] [--only-switches]
+usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--keep-y] [--no-switches] [--pad-holes] [--only-switches] [--round R]
 Units mm. KiCad's Y axis points down; --flip-y (default on) negates Y so the DXF is CAD-oriented.
 Layers: OUTLINE (Edge.Cuts, one closed polyline), SWITCH_CUTOUT (square per switch), HOLES (circles), MCU (Pro Micro courtyard point).
 """
@@ -104,7 +104,11 @@ def main():
                 px = x + dx * math.cos(a) - dy * math.sin(a)
                 py = y + dx * math.sin(a) + dy * math.cos(a)
                 pts.append((px, sy * py))
-            ents.append(("SWITCH_CUTOUT", "poly", pts))
+            rr = float(sys.argv[sys.argv.index("--round") + 1]) if "--round" in sys.argv else 0
+            if rr > 0:
+                ents.append(("SWITCH_CUTOUT", "rpoly", (pts, rr)))
+            else:
+                ents.append(("SWITCH_CUTOUT", "poly", pts))
             nsw += 1
         elif "HOLE" in name and "--pad-holes" not in sys.argv and not only_sw:
             d = re.search(rf"\(drill {f}\)", b)
@@ -121,6 +125,21 @@ def main():
             out += ["0", "LINE", "8", layer, "10", f"{d[0]:.6f}", "20", f"{d[1]:.6f}", "11", f"{d[2]:.6f}", "21", f"{d[3]:.6f}"]
         elif kind == "poly":
             out += lw(layer, d, True)
+        elif kind == "rpoly":
+            pts, rr = d
+            n = len(pts)
+            area2 = sum(pts[k][0] * pts[(k + 1) % n][1] - pts[(k + 1) % n][0] * pts[k][1] for k in range(n))
+            bulge = math.tan(math.radians(90) / 4) * (1 if area2 > 0 else -1)
+            V = []
+            for k in range(n):
+                p0, c, p1 = pts[k - 1], pts[k], pts[(k + 1) % n]
+                l0 = math.hypot(c[0] - p0[0], c[1] - p0[1]); l1 = math.hypot(p1[0] - c[0], p1[1] - c[1])
+                a = (c[0] + (p0[0] - c[0]) / l0 * rr, c[1] + (p0[1] - c[1]) / l0 * rr)
+                b = (c[0] + (p1[0] - c[0]) / l1 * rr, c[1] + (p1[1] - c[1]) / l1 * rr)
+                V += [(a, bulge), (b, 0)]
+            out += ["0", "LWPOLYLINE", "8", layer, "90", str(len(V)), "70", "1"]
+            for (px, py), bg in V:
+                out += ["10", f"{px:.6f}", "20", f"{py:.6f}"] + (["42", f"{bg:.8f}"] if bg else [])
         elif kind == "slot":
             cx, cy, w, h, ang = d  # drill oval w x h; long axis follows the larger one
             L, W = max(w, h), min(w, h)
