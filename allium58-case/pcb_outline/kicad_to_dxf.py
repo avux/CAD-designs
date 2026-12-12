@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export board outline, switch cutouts and mounting holes of an Allium58 KiCad PCB to DXF.
 
-usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--flip-y]
+usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--keep-y] [--no-switches]
 Units mm. KiCad's Y axis points down; --flip-y (default on) negates Y so the DXF is CAD-oriented.
 Layers: OUTLINE (Edge.Cuts, one closed polyline), SWITCH_CUTOUT (square per switch), HOLES (circles), MCU (Pro Micro courtyard point).
 """
@@ -75,6 +75,8 @@ def main():
         m = re.search(rf"\n\s*\(at {f} {f}(?: {f})?\)", b)
         x, y, rot = float(m.group(1)), float(m.group(2)), float(m.group(3) or 0)
         if "SW_Gateron" in name:
+            if "--no-switches" in sys.argv:
+                continue
             h = sw / 2
             a = math.radians(rot)
             pts = []
