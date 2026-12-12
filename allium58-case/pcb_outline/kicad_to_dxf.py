@@ -94,6 +94,8 @@ def main():
                 else:
                     ents.append((layer, "circle", (gx, sy * gy, d1 / 2)))
                 npad += 1
+        # KNOWN ISSUE: KiCad footprint angles are CCW on screen (Y down); the rotations below use the
+        # math convention, so rotated footprints (the 60 deg thumb switch) come out mirrored. See README.
         if "SW_Gateron" in name:
             if "--no-switches" in sys.argv:
                 continue

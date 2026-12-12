@@ -31,3 +31,16 @@ Case floor holes for the PCB's two plated 2.4 mm holes (the pair next to the con
 
 `../allium58 print plate.sc` also holds "Faceplate ribbed" (+155 mm X, -115 mm Y from the 2.5 mm faceplate, like the others stored upside down: its z = -3 face is the visible top and lies on the bed). The top is `face3_t` (0.6 mm) thick with the 14 mm switch cutouts, so the keycaps clear it. Underneath it ("Ribs", sketch "Rib sketch") a web goes `pcb_gap - rib_clear` (2.5 - 0.5 = 2.0 mm) down, everywhere except a `sw_keep` (16 mm) square around each switch (the switch cutout offset by (sw_keep - 14)/2), so the plate is 2.6 mm thick on the perimeter and on the ~3 mm ribs between keys. `post_keep` (5.5 mm) reliefs clear the two case standoffs, which stand 1.6 mm proud of the PCB. `pcb_gap` is the measured gap from the PCB top to the underside of the faceplate. Volume 12003.6 mm3. STEP: `step_files_allium58/allium58 faceplate ribbed.step`.
 In `../allium58 keyboard.sc` it is inserted as component "Faceplate ribbed" at its built position (turned 180 deg about Y, translated (320.2518, -149.7686, 1.7)): underside 2.5 mm above the PCB top (z 4.1), top at z 4.7, rib bottoms at z 2.1. No interference with the PCB, MCU or case. Against the switches it overlaps only the 0.6 mm top layer (the switch model is a 15 mm box, the cutout 14 mm), except the thumb key: `kicad_to_dxf.py` turns rotated footprints the wrong way (KiCad angles are counter-clockwise on screen with Y down), so the keyboard model's 60 deg thumb switch (and its drills) is mirrored. The zxku faceplate's thumb cutout is the right one, and the rib keep-out follows it.
+
+## Known issue: thumb switch rotation is mirrored
+
+`kicad_to_dxf.py` rotates footprint geometry with the math-convention rotation (`x' = dx cos a - dy sin a`, `y' = dx sin a + dy cos a`) in KiCad's Y-down coordinates. KiCad's footprint angle is counter-clockwise on screen, so the correct transform there is `x' = dx cos a + dy sin a`, `y' = -dx sin a + dy cos a`. Every rotated footprint therefore comes out mirrored about its own centre; positions are unaffected.
+
+What this affects:
+- the 60 deg thumb switch at (147.14, -127.0) on the left PCB (and its mirror on the right): its cutout in `sw_*.dxf`, `swr_*.dxf` and `allium58_*_pcb.dxf` sits at an edge angle of 30 deg instead of 60 deg
+- in `../allium58 keyboard.sc`: the thumb switch body ("Left switch (26)" and its right-hand counterpart) and the thumb switch drills in the PCB bodies (any other rotated footprint's pad holes too)
+- `../allium58 pcb plates.sc` and `../allium58 faceplates 0.6mm.sc`, which are built from these DXFs, have the thumb cutout turned the wrong way
+
+Not affected: the zxku faceplate in `../allium58 print plate.sc` ("Faceplate", "Faceplate 0.8", "Faceplate ribbed"). Its thumb cutout matches the real board, and the rib keep-out of "Faceplate ribbed" follows it. The only interference "Faceplate ribbed" shows with the keyboard model below its 0.6 mm top layer is with the mis-rotated thumb switch.
+
+Fix (not done yet): negate the angle (`a = -math.radians(rot)`) for the switch squares and pad offsets, regenerate the DXFs, and rebuild the thumb switch, the PCB drills and the DXF-based plates.
