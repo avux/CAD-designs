@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export board outline, switch cutouts and mounting holes of an Allium58 KiCad PCB to DXF.
 
-usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--keep-y] [--no-switches]
+usage: kicad_to_dxf.py allium58.kicad_pcb out.dxf [--switch 14] [--keep-y] [--no-switches] [--pad-holes] [--only-switches]
 Units mm. KiCad's Y axis points down; --flip-y (default on) negates Y so the DXF is CAD-oriented.
 Layers: OUTLINE (Edge.Cuts, one closed polyline), SWITCH_CUTOUT (square per switch), HOLES (circles), MCU (Pro Micro courtyard point).
 """
@@ -36,7 +36,8 @@ def main():
     text = open(src).read()
     ents = []  # (layer, kind, data)
     f = r"(-?\d+\.?\d*)"
-    for b in blocks(text, "gr_line"):
+    only_sw = "--only-switches" in sys.argv
+    for b in ([] if only_sw else blocks(text, "gr_line")):
         if 'layer "Edge.Cuts"' in b:
             m = re.search(rf"\(start {f} {f}\) \(end {f} {f}\)", b)
             x1, y1, x2, y2 = map(float, m.groups())
@@ -69,11 +70,30 @@ def main():
             pts.pop()
         ents.append(("OUTLINE", "poly" if closed else "open", pts))
         nloops += 1
-    nsw = nh = 0
+    nsw = nh = npad = 0
     for b in blocks(text, "footprint"):
         name = re.match(r'\(footprint "([^"]*)"', b).group(1)
         m = re.search(rf"\n\s*\(at {f} {f}(?: {f})?\)", b)
         x, y, rot = float(m.group(1)), float(m.group(2)), float(m.group(3) or 0)
+        if "--pad-holes" in sys.argv and not only_sw:
+            a = math.radians(rot)
+            for pb in blocks(b, "pad"):
+                dm = re.search(rf"\(drill (oval )?{f}(?: {f})?\)", pb)
+                if not dm:
+                    continue
+                pm = re.search(rf"\(at {f} {f}(?: {f})?\)", pb)
+                lx, ly, pa = float(pm.group(1)), float(pm.group(2)), float(pm.group(3) or 0)
+                gx = x + lx * math.cos(a) - ly * math.sin(a)
+                gy = y + lx * math.sin(a) + ly * math.cos(a)
+                npth = " np_thru_hole " in pb[:60]
+                layer = "HOLES_NPTH" if npth else "HOLES_PTH"
+                d1 = float(dm.group(2))
+                d2 = float(dm.group(3)) if dm.group(3) else d1
+                if dm.group(1) and abs(d1 - d2) > 1e-6:
+                    ents.append((layer, "slot", (gx, sy * gy, d1, d2, pa * sy)))
+                else:
+                    ents.append((layer, "circle", (gx, sy * gy, d1 / 2)))
+                npad += 1
         if "SW_Gateron" in name:
             if "--no-switches" in sys.argv:
                 continue
@@ -86,7 +106,7 @@ def main():
                 pts.append((px, sy * py))
             ents.append(("SWITCH_CUTOUT", "poly", pts))
             nsw += 1
-        elif "HOLE" in name:
+        elif "HOLE" in name and "--pad-holes" not in sys.argv and not only_sw:
             d = re.search(rf"\(drill {f}\)", b)
             ents.append(("HOLES", "circle", (x, sy * y, float(d.group(1)) / 2 if d else 1.1)))
             nh += 1
@@ -101,12 +121,23 @@ def main():
             out += ["0", "LINE", "8", layer, "10", f"{d[0]:.6f}", "20", f"{d[1]:.6f}", "11", f"{d[2]:.6f}", "21", f"{d[3]:.6f}"]
         elif kind == "poly":
             out += lw(layer, d, True)
+        elif kind == "slot":
+            cx, cy, w, h, ang = d  # drill oval w x h; long axis follows the larger one
+            L, W = max(w, h), min(w, h)
+            th = math.radians(ang + (90 if h > w else 0))
+            ux, uy, nx, ny = math.cos(th), math.sin(th), -math.sin(th), math.cos(th)
+            aa, r = (L - W) / 2, W / 2
+            P = [(cx + aa * ux + r * nx, cy + aa * uy + r * ny, -1), (cx + aa * ux - r * nx, cy + aa * uy - r * ny, 0),
+                 (cx - aa * ux - r * nx, cy - aa * uy - r * ny, -1), (cx - aa * ux + r * nx, cy - aa * uy + r * ny, 0)]
+            out += ["0", "LWPOLYLINE", "8", layer, "90", "4", "70", "1"]
+            for px, py, bg in P:
+                out += ["10", f"{px:.6f}", "20", f"{py:.6f}"] + (["42", str(bg)] if bg else [])
         elif kind == "open":
             out += lw(layer, d, False)
         else:
             out += ["0", "CIRCLE", "8", layer, "10", f"{d[0]:.6f}", "20", f"{d[1]:.6f}", "40", f"{d[2]:.6f}"]
     out += ["0", "ENDSEC", "0", "EOF"]
     open(dst, "w").write("\n".join(out) + "\n")
-    print(f"{dst}: {nloops} outline loop(s) ({sum(len(e[2]) for e in ents if e[0]=='OUTLINE')} vertices, {'closed' if all(e[1]=='poly' for e in ents if e[0]=='OUTLINE') else 'OPEN'}), {nsw} switch cutouts ({sw} mm), {nh} holes")
+    print(f"{dst}: {nloops} outline loop(s) ({sum(len(e[2]) for e in ents if e[0]=='OUTLINE')} vertices, {'closed' if all(e[1]=='poly' for e in ents if e[0]=='OUTLINE') else 'OPEN'}), {nsw} switch cutouts ({sw} mm), {nh} mounting holes, {npad} pad drills")
 
 main()
